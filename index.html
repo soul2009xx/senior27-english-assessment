@@ -54,7 +54,31 @@ if(item.passage)out+=`<div class="passage">${item.passage}</div>`;
 out+=`<div class="qtitle">${item.q}</div><div class="options">${item.opts.map((o,i)=>`<label class="option ${answers[s][q]===i?'selected':''}"><input type="radio" name="ans" value="${i}" ${answers[s][q]===i?'checked':''}><span>${o}</span></label>`).join("")}</div>`;
 $("question").innerHTML=out;document.querySelectorAll('input[name=ans]').forEach(el=>el.onchange=e=>{answers[s][q]=+e.target.value;document.querySelectorAll(".option").forEach((o,i)=>o.classList.toggle("selected",answers[s][q]===i));});
 $("back").disabled=s===0&&q===0;$("next").textContent=(s===1&&q===bank[s].items.length-1)?"Continue →":"Next →";}
-function speakAudio(){let u=new SpeechSynthesisUtterance(bank[0].items[0].audio);u.lang="en-GB";u.rate=.88;speechSynthesis.cancel();speechSynthesis.speak(u);}
+
+function speakAudio() {
+  if (!("speechSynthesis" in window)) {
+    alert("Your browser does not support audio playback.");
+    return;
+  }
+
+  const audio = new SpeechSynthesisUtterance(
+    bank[0].items[0].audio
+  );
+
+  audio.lang = "en-GB";
+  audio.rate = 0.85;
+  audio.pitch = 1;
+
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.resume();
+
+  audio.onerror = (event) => {
+    alert("Audio error: " + event.error);
+  };
+
+  window.speechSynthesis.speak(audio);
+}
+
 $("back").onclick=()=>{if(q>0)q--;else if(s>0){s--;q=bank[s].items.length-1;}draw();};
 $("next").onclick=()=>{if(answers[s][q]===undefined){alert("Choose an answer to continue.");return;}if(q<bank[s].items.length-1){q++;draw();return;}if(s===0){s=1;q=0;draw();}else{showWriting();}};
 function addCheckList(items,cls){return items.map(t=>`<label class="check"><input type="checkbox" class="${cls}"><span>${t}</span></label>`).join("");}
