@@ -61,24 +61,26 @@ function speakAudio() {
     return;
   }
 
-  const audio = new SpeechSynthesisUtterance(
-    bank[0].items[0].audio
-  );
+  const text = bank[0].items[0].audio;
+  const audio = new SpeechSynthesisUtterance(text);
 
   audio.lang = "en-GB";
-  audio.rate = 0.85;
+  audio.rate = 0.9;
   audio.pitch = 1;
 
   window.speechSynthesis.cancel();
-  window.speechSynthesis.resume();
+
+  audio.onend = () => {
+    console.log("Listening audio completed.");
+  };
 
   audio.onerror = (event) => {
-    alert("Audio error: " + event.error);
+    console.error("Audio error:", event.error);
+    alert("Unable to play audio. Please try again.");
   };
 
   window.speechSynthesis.speak(audio);
 }
-
 $("back").onclick=()=>{if(q>0)q--;else if(s>0){s--;q=bank[s].items.length-1;}draw();};
 $("next").onclick=()=>{if(answers[s][q]===undefined){alert("Choose an answer to continue.");return;}if(q<bank[s].items.length-1){q++;draw();return;}if(s===0){s=1;q=0;draw();}else{showWriting();}};
 function addCheckList(items,cls){return items.map(t=>`<label class="check"><input type="checkbox" class="${cls}"><span>${t}</span></label>`).join("");}
